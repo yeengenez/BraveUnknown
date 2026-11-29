@@ -65,6 +65,8 @@ LOADOUTS = {
 COMBINED = {'archer': 'archer_m_all_layout.json', 'acolyte': 'acolyte_all_layout.json'}
 # single-hand rods read as "blade on the longer side of the fist" (the drafts draw sticks mostly weapon-side)
 TOWARD_LONGER = {'archer', 'acolyte'}
+# maces held head-up (user, 2026-11-29): the head points up in every pose but the strike, which swings it forward
+MACE_HEAD_UP = {'acolyte'}
 # faces drawn next to gold trim of the same hue: only pure-yellow face cores, grown a little (user, 2026-11-29)
 STRICT_FACE = {'acolyte'}
 # classes whose battle sprites wear headgear drawn into the body (user, 2026-11-20): no hair layer on the sprite
@@ -356,7 +358,22 @@ def one_cell(cls, sex, stance, state, c, fg, s):
             g = {'back': g['front'], 'front': g['back']}
         rods = m | cy
     elif single and cls in TOWARD_LONGER and stance in ('1h', 'dual'):
-        g = {'back': toward_longer(hand(m, body), m)}; rods = m
+        mg = m
+        if cls in MACE_HEAD_UP:             # grip from the stick itself, not stray magenta specks on the robe
+            lb, n_ = ndi.label(m, np.ones((3, 3)))
+            if n_ > 1: mg = lb == 1 + int(np.argmax(ndi.sum(m, lb, range(1, n_ + 1))))
+        g = {'back': toward_longer(hand(mg, body), mg)}; rods = m
+        if cls in MACE_HEAD_UP:
+            v_ = g['back']; a_ = math.radians(v_['angle'])
+            v_['fist_gap'] = min(v_['fist_gap'], 12.0)   # gold trim read as the fist: a big gap paints body over the mace
+            if (math.cos(a_) < 0) if state.startswith('attack') else (math.sin(a_) > 0):
+                v_['angle'] = round(float((v_['angle'] + 360) % 360 - 180), 1); a_ = math.radians(v_['angle'])
+            if state in ('stand', 'hit'):    # arm low, stick hanging from the fist: the fist is at the stick's upper end
+                d_ = np.array([math.cos(a_), math.sin(a_)])
+                t_ = (np.argwhere(mg)[:, ::-1] - np.array(v_['point'])) @ d_
+                if t_.max() > -t_.min():     # grip found at the lower end: move it up to the top end
+                    q_ = np.array(v_['point']) + d_ * (t_.max() - 2)
+                    v_['point'] = [round(float(q_[0]), 1), round(float(q_[1]), 1)]
     elif stance == '1h' and cy.sum() > 8:
         g = PP.orient({'back': hand(m, body)}, o); g['front'] = PP.orient({'f': hand(cy, body)}, 'hit')['f']
         rods = m | cy
