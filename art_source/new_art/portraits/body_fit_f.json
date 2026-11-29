@@ -14,11 +14,11 @@
   "shoulder_row": 378
  },
  "cleric": {
-  "scale": 2.5478,
-  "x": 1.8,
+  "scale": 2.5844,
+  "x": -0.8,
   "y": -70.4,
-  "head_mismatch_px": 33243,
-  "shoulder_row": 391
+  "head_mismatch_px": 34447,
+  "shoulder_row": 410
  },
  "mage": {
   "scale": 2.6129,

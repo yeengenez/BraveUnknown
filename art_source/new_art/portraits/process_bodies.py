@@ -18,6 +18,8 @@ from scipy.optimize import minimize
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, '..', '..', '..')
 IDS = ['soldier', 'archer', 'cleric', 'mage', 'warrior', 'rogue']
+# outfits with no bare skin whose cloth is teal/cyan-like (the cyan skin key would grab it): user 2026-11-29 Acolyte redraw
+NO_SKIN = {'cleric'}
 CELL = 512
 
 
@@ -99,6 +101,7 @@ def main(sex):
         dk = ndi.mean(darkn, lab, range(1, n + 1))
         body = np.isin(lab, [i + 1 for i in range(n) if sz[i] > 150 and (dk[i] < 0.6 or sz[i] > 4000)])
         cyan = body & (b - r > 50) & (g - r > 50) & (np.abs(g - b) < 70) & (g > 60)
+        if cid in NO_SKIN: cyan = np.zeros_like(cyan)
         # back to the 200x200 canvas: cell pixel (x, y) -> ((x - tx) / s, (y - ty) / s)
         def to_canvas(arr):
             # crop the part of the cell that maps onto the canvas, then box-downsample
