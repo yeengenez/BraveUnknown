@@ -889,3 +889,19 @@ the build cannot tell face from gold. One follow-up edit of the finished sheet, 
 ```
 Edit the attached sprite sheet. Change ONLY the faces, in every cell: repaint the bare skin of each face in shades of PURE YELLOW (red and green equal, blue near zero - like #FFFF00, with darker yellow #B4B400 for shadows and the outline of the jaw), shaded like skin, keeping the eyes, eyebrows and mouth lines as they are. Do not change anything else: not the hood, the gold trim, the red hair, the outfit, the shield, the magenta sticks, the poses, the green background, the grid or the size. The gold trim must stay orange-gold, NOT yellow. Output the whole sheet at the same size.
 ```
+
+### Portrait outfit = battle sprite outfit (2026-11-29, user: "change body portrait to match sprite")
+Soldier and Archer busts already match their sprites (portraits never wear headgear, so the Archer's hood is down there).
+The Acolyte bust (`cleric` cell, top-right of `portraits/source/body_<sex>_sheet.png`) lacked the sprite's teal undercoat,
+stole and capelet. Gemini edits the body sheet, one message per sex; attach (1) `portraits/source/body_<sex>_sheet.png`,
+(2) `battle/source/concepts/acolyte_design.png`. Then `python3 merge_body_cell.py <result> <sex> cleric` and
+`python3 process_bodies.py <sex>`.
+```
+Edit the first attached image: a sheet of 6 portrait busts (a plain grey faceless mannequin head on top of a class outfit) on a flat green screen. Change ONLY the top-right bust's outfit; keep the other five cells and every grey head exactly as they are.
+
+Redraw the top-right outfit as the ACOLYTE of the second attached image (design sheet), seen as a head-and-shoulders bust: white robe with gold trim, a short white capelet over the shoulders with a gold cross on the chest, the teal undercoat showing at the high collar and the sleeves, the top of the teal stole with a gold fleur-de-lis hanging down the front, and the white hood DOWN, lying folded around the neck and shoulders (no hood on the head; the gold hood ornament rests at the back of the neck). <BUILD> Same pixel-art style, outlines, light and size as the other five outfits; the collar sits around the grey neck, below the chin, and never covers the head.
+
+Keep the grey head, the flat green background, the canvas size and the other five outfits unchanged. No face, no hair, no text. Output the whole sheet at the same size.
+```
+`<BUILD>`: male = "A broad male build like the other busts on the sheet."; female = "A clearly feminine build like the
+other busts on the sheet (narrower shoulders, a slight bust under the robe)."
