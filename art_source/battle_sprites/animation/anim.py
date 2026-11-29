@@ -46,7 +46,11 @@ def w_sword(a):          # code-drawn longsword (the Legacy 'longsword' above is
     a = round(a); img, gp = cached(('cs', a), lambda: CW.longsword(a)); return img, gp, 58
 def w_greatsword(a):
     a = round(a); img, gp = cached(('gs', a), lambda: CW.greatsword(a)); return img, gp, 104
-WEAPON = dict(longsword=w_longsword, greataxe=w_greataxe, longspear=w_spear, dagger=w_dagger, mace=w_mace,
+def w_crossbow(a):
+    a = round(a); img, gp = cached(('xb', a), lambda: CW.crossbow(a)); return img, gp, 46
+def w_crossbow_empty(a):
+    a = round(a); img, gp = cached(('xe', a), lambda: CW.crossbow(a, loaded=False)); return img, gp, 46
+WEAPON = dict(crossbow=w_crossbow, crossbow_empty=w_crossbow_empty, longsword=w_longsword, greataxe=w_greataxe, longspear=w_spear, dagger=w_dagger, mace=w_mace,
               quarterstaff=w_qstaff, staff=w_mstaff, shortsword=w_shortsword, sword=w_sword, greatsword=w_greatsword)
 
 # ---- bodies ---------------------------------------------------------------------------------------------

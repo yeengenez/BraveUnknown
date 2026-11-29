@@ -1,4 +1,4 @@
-"""Class weapons drawn in code (never generated): dagger, mace, quarterstaff, mage staff, bow, arrow.
+"""Class weapons drawn in code (never generated): dagger, mace, quarterstaff, mage staff, bow, arrow, crossbow.
 Same painted method as the great axe (render_weapons.py): lit at 4x, palette sampled from the bodies, tinted
 outline. Each weapon lies flat with its point/head to the right; draw(name, angle, pivot) renders it already
 rotated about a grip point, so animation frames stay crisp. GRIPS gives each weapon's hand points."""
@@ -84,6 +84,32 @@ def bow(length, angle=-90.0, draw=0.0):
     gp = (c.pivot_out[0] + 1, c.pivot_out[1] + 1)
     return img, gp, [(gp[0] + t[0], gp[1] + t[1]) for t in tips]
 
+def crossbow(angle=0.0, pivot=(14.0, 21.0), loaded=True):
+    """Crossbow seen from the side (Archer only, user 2026-11-27): wooden stock pointing right, the rear hand at the
+    trigger grip (pivot), the steel prod seen edge-on as a short bow across the front end, the string drawn back to the
+    latch when loaded, with a bolt lying on top."""
+    L, H, cy = 62, 42, 21.0; c = Canvas(L, H, angle, pivot); x, y = c.x, c.y
+    d, n = cyl(c, y, cy, 2.2)
+    c.paint((np.abs(d) <= 1) & (x >= 1) & (x <= 56), 'wood', n)                                  # stock
+    c.paint((x >= 1) & (x <= 12) & (np.abs(y - cy - 1.2) <= 3.6), 'wood', (np.zeros_like(x), (y - cy) / 4, np.ones_like(x)))  # butt
+    c.paint((x >= 12) & (x <= 17) & (y >= cy) & (y <= cy + 6.5), 'leather', None, flat=np.full_like(x, 0.5))  # grip below
+    c.paint((np.abs(x - 15) <= 0.8) & (y >= cy + 1.5) & (y <= cy + 4.5), 'steel', None, flat=np.full_like(x, 0.6))  # trigger
+    t = (y - cy) / 18.0; bend = 5.5 * t ** 2                                                         # prod, tips bent back
+    prod = (np.abs(t) <= 1) & (np.abs(x - (52 - bend)) <= 1.4 - 0.5 * np.abs(t))
+    c.paint(prod, 'steel', (np.zeros_like(x), t, np.ones_like(x)), spec=0.9)
+    c.paint((np.abs(x - 54) <= 2.2) & (np.abs(y - cy) <= 2.6), 'steel', None, flat=np.full_like(x, 0.55))  # stirrup block
+    tips = [(52 - 5.5, cy - 18), (52 - 5.5, cy + 18)]
+    latch = (31.0, cy - 1.8) if loaded else (46.5, cy)
+    for tx, ty in tips:                                                                              # string
+        v = np.array([latch[0] - tx, latch[1] - ty]); Ls = np.hypot(*v); u = v / Ls
+        px, py = x - tx, y - ty; along = px * u[0] + py * u[1]; perp = np.abs(px * u[1] - py * u[0])
+        c.paint((along >= 0) & (along <= Ls) & (perp <= 0.55), 'bone' if 'bone' in R.RAMPS else 'steel', None, flat=np.full_like(x, 0.85))
+    if loaded:                                                                                       # bolt on top
+        c.paint((x >= 29) & (x <= 55) & (np.abs(y - (cy - 3)) <= 0.7), 'wood', None, flat=np.full_like(x, 0.6))
+        c.paint((x >= 55) & (x <= 60) & (np.abs(y - (cy - 3)) <= (60 - x) * 0.4), 'steel', None, flat=np.full_like(x, 0.8))
+        c.paint((x >= 29) & (x <= 33) & (np.abs(y - (cy - 3)) <= 1.6) & (np.abs(y - (cy - 3)) >= 0.5), 'blue', None, flat=np.full_like(x, 0.75))
+    return c.finish(), (c.pivot_out[0] + 1, c.pivot_out[1] + 1)
+
 def arrow(length=58):
     L, H, cy = length, 9, 4.0; c = Canvas(L, H); x, y = c.x, c.y
     c.paint((np.abs(y - cy) <= 0.7) & (x >= 4) & (x <= L - 6), 'wood', None, flat=np.full_like(x, 0.55))
@@ -95,7 +121,7 @@ def arrow(length=58):
 
 if __name__ == '__main__':
     from PIL import Image
-    items = [dagger()[0], mace()[0], quarterstaff()[0], mage_staff()[0], bow(100, angle=0)[0], arrow()[0]]
+    items = [dagger()[0], mace()[0], quarterstaff()[0], mage_staff()[0], bow(100, angle=0)[0], arrow()[0], crossbow()[0], crossbow(loaded=False)[0]]
     Z = 4; W = max(i.shape[1] for i in items) * Z + 20; Hh = sum(i.shape[0] * Z + 10 for i in items) + 10
     sheet = Image.new('RGBA', (W, Hh), (226, 220, 204, 255)); yy = 10
     for i in items:

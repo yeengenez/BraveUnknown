@@ -13,7 +13,7 @@ weapons and frame() from battle_sprites/animation/anim.py (scripts are not Legac
 New here: cutting a sheet, the yellow skin key, and a SAMPLE hair layer (the portrait hair scaled onto the sprite
 head - a stand-in until sprite hair is drawn).
 """
-import os, sys, json, numpy as np
+import os, sys, json, math, numpy as np
 from PIL import Image, ImageDraw
 from scipy import ndimage as ndi
 
@@ -47,12 +47,31 @@ LOADOUTS = {
                 ('dual_swords', 'dual', {s: [('front', 'longsword', 'over'), ('back', 'longsword', 'over')] for s in ('stand', 'attack', 'hit')}),
                 ('greataxe', '2h', {s: [('back', 'greataxe', 'over')] for s in ('stand', 'attack', 'hit')}),
                 ('longspear', 'reach', {s: [('back', 'longspear', 'over')] for s in ('stand', 'attack', 'hit')})],
+    # Archer (combined sheet, 2026-11-25): bow = cyan stick in the far hand, arrow = magenta line; crossbow = one magenta
+    # stock in both fists (crossbows are Archer-only); one dagger in the near hand (off-hand open); dual daggers
+    'archer': [('bow', 'bow', {s: [] for s in ('stand', 'attack', 'hit')}),
+               ('crossbow', 'crossbow', dict({s: [('back', 'crossbow', 'over')] for s in ('stand', 'aim')},
+                                             attack=[('back', 'crossbow_empty', 'over')], hit=[('back', 'crossbow_empty', 'over')])),
+               ('dagger', '1h', {s: [('back', 'dagger', 'over')] for s in ('stand', 'attack', 'hit')}),
+               ('dual_daggers', 'dual', {s: [('front', 'dagger', 'over'), ('back', 'dagger', 'over')] for s in ('stand', 'attack', 'hit')})],
+    # Acolyte (combined sheet, 2026-11-29): mace + round shield (drawn into the body), mace with the off-hand open
+    # (layout stance 'dual'), quarterstaff (2h), longspear (reach); channel / cast = spell frames
+    'acolyte': [('mace_shield', '1h', {s: [('back', 'mace', 'over')] for s in ('stand', 'attack', 'hit')}),
+                ('mace', 'dual', {s: [('back', 'mace', 'over')] for s in ('stand', 'attack', 'hit')}),
+                ('quarterstaff', '2h', {s: [('back', 'quarterstaff', 'over')] for s in ('stand', 'attack', 'hit')}),
+                ('longspear', 'reach', {s: [('back', 'longspear', 'over')] for s in ('stand', 'attack', 'hit')})],
 }
+# all poses of a class on ONE sheet per sex: source/<cls>_<sex>_all_sheet.png, cells from a layout json (1536 wide)
+COMBINED = {'archer': 'archer_m_all_layout.json', 'acolyte': 'acolyte_all_layout.json'}
+# single-hand rods read as "blade on the longer side of the fist" (the drafts draw sticks mostly weapon-side)
+TOWARD_LONGER = {'archer', 'acolyte'}
+# faces drawn next to gold trim of the same hue: only pure-yellow face cores, grown a little (user, 2026-11-29)
+STRICT_FACE = {'acolyte'}
 # classes whose battle sprites wear headgear drawn into the body (user, 2026-11-20): no hair layer on the sprite
-HEADGEAR = {'soldier', 'archer'}   # archer: hood up (user's headgear choice c)
+HEADGEAR = {'soldier', 'archer', 'acolyte'}   # archer / acolyte: hood up
 # classes whose red-key hair shows for EVERY hairstyle (user, 2026-11-25: the Archer's hood hides long hair, so the hair
 # inside the hood stands for long and short hair alike); other classes show it only for long hairstyles
-HAIR_ALWAYS = {'archer'}
+HAIR_ALWAYS = {'archer', 'acolyte'}
 # plate armour drawn with a rosy tint by ChatGPT/Gemini -> neutral cool steel (user, 2026-11-21: "make them all metallic")
 METAL_ARMOUR = {'soldier'}
 
@@ -148,9 +167,12 @@ def clean_rods(a, rods, on):
 
 
 # ---------------------------------------------------------------- skin key (shades of yellow/orange)
-def skin_split(a, fgm, grips, head_frac=0.24):
+def skin_split(a, fgm, grips, head_frac=0.24, strict=False):
     r, g, b = a[..., 0].astype(int), a[..., 1].astype(int), a[..., 2].astype(int)
     key = fgm & (r > 120) & (g > 0.5 * r) & (b < 0.55 * r) & (r - b > 70)
+    if strict:      # pure-yellow face cores, grown by 3 px into the darker yellow edge; gold trim stays out
+        core = fgm & (r > 100) & (g > 0.8 * r) & (b < 0.45 * r)
+        key = core | (ndi.binary_dilation(core, iterations=3) & fgm & (r > 90) & (g > 0.6 * r) & (b < 0.5 * r))
     lab, n = ndi.label(key, np.ones((3, 3)))
     ys = np.where(fgm.any(1))[0]; top, bot = ys.min(), ys.max(); Hh = bot - top
     keep = []
@@ -260,15 +282,19 @@ def toward_longer(v, mask):
 CELL_FX, FX_LAYERS, GRIP_AT = {}, {}, {}
 
 
-def fx_to_body(f, s, ground):
-    """Same geometry as to_body, keeping the effect's soft alpha."""
+def fx_to_body(f, s, ground, cell_w=None):
+    """Same geometry as to_body, keeping the effect's soft alpha. f = cell-sized RGBA, or (rgba, offx, offy) with the
+    effect's top-left in cut-cell px (effects that reach past the cell)."""
+    offx = offy = 0
+    if isinstance(f, tuple): f, offx, offy = f
+    cell_w = cell_w or f.shape[1]
     al = f[..., 3].astype(np.float32) / 255
     W, H = round(f.shape[1] * s), round(f.shape[0] * s)
     pm = [np.asarray(Image.fromarray(f[..., k].astype(np.float32) * al).resize((W, H), Image.BOX)) for k in range(3)]
     am = np.asarray(Image.fromarray(al).resize((W, H), Image.BOX))
     rgb = np.dstack(pm) / np.maximum(am, 1e-6)[..., None]
     out = np.zeros((BODY_H, BODY_W, 4), np.uint8)
-    oy = FEET_Y - round(ground * s); ox = (BODY_W - W) // 2
+    oy = FEET_Y - round(ground * s) + round(offy * s); ox = (BODY_W - round(cell_w * s)) // 2 + round(offx * s)
     ys, xs = np.where(am > 0.004)
     ty, tx = ys + oy, xs + ox; k = (ty >= 0) & (ty < BODY_H) & (tx >= 0) & (tx < BODY_W)
     out[ty[k], tx[k], :3] = np.clip(rgb[ys[k], xs[k]], 0, 255).astype(np.uint8)
@@ -283,9 +309,40 @@ def one_cell(cls, sex, stance, state, c, fg, s):
     ground = figure_height(c, fg)[1]
     body, on = to_body(c, fg, s, ground); body = body.astype(int)
     m = PP.rod_mask(body); cy = PP.cyan_mask(body)
+    bl = (body[..., 2] > 170) & (body[..., 0] < 90) & (body[..., 1] < 90)        # quiver / bolt-case marker (blue bar)
     PP.ANIM = st if st != 'stand' else 'hit'
     o = 'attack' if st == 'attack' else 'hit'
-    if stance == 'downed':                  # knocked out: empty hands, no rods, shared by every loadout
+    single = cy.sum() <= 8 and m.sum() > 8
+    if stance == 'bow':
+        pts = np.argwhere(cy)[:, ::-1].astype(float); c0 = pts.mean(0)
+        _, _, vt = np.linalg.svd(pts - c0); d = vt[0] if vt[0][1] < 0 else -vt[0]       # bow axis, pointing up
+        t = (pts - c0) @ d
+        ts = np.sort(t); gaps = np.diff(ts); k = int(np.argmax(gaps)) if len(gaps) else 0
+        if m.sum() > 8:                                   # nocked: the bow fist is where the arrow meets the bow
+            ay = np.argwhere(m)[:, 0].mean(); tf = (ay - c0[1]) / d[1]
+        elif len(gaps) and gaps[k] > 3:                   # the fist hides a piece of the stick
+            tf = (ts[k] + ts[k + 1]) / 2
+        else:
+            hf_ = hand(cy, body); tf = (np.array(hf_['point']) - c0) @ d
+        p_ = c0 + d * tf
+        f = dict(point=[round(float(p_[0]), 1), round(float(p_[1]), 1)], fist_gap=float(gaps[k]) if len(gaps) and gaps[k] > 3 else 10.0)
+        ang = math.degrees(math.atan2(d[1], d[0]))
+        g = {'front': dict(point=f['point'], angle=round(ang, 1), fist_gap=f.get('fist_gap', 10)),
+             'bow': dict(length=round(float(t.max() - t.min()), 1), angle=round(ang, 1))}
+        if m.sum() > 8:        # nocked arrow: the drawing hand is the arrow end farthest from the bow fist
+            mp = np.argwhere(m)[:, ::-1].astype(float); far = mp[np.argmax(np.linalg.norm(mp - f['point'], axis=1))]
+            g['back'] = dict(point=[round(float(far[0]), 1), round(float(far[1]), 1)], angle=0.0, fist_gap=8.0)
+            g['arrow'] = dict(y=round(float(mp[:, 1].mean()), 1))
+        else:
+            g['back'] = dict(g['front'], fist_gap=0.0)
+        rods = m | cy
+    elif stance == 'crossbow':
+        g = PP.grips_for(m, '2h', body)
+        for k_ in ('back', 'front'):                        # the stock points forward (to the right)
+            if k_ in g and math.cos(math.radians(g[k_]['angle'])) < 0: g[k_]['angle'] = round((g[k_]['angle'] + 360) % 360 - 180, 1)
+        if 'front' in g and g['front']['point'][0] < g['back']['point'][0]: g['back'], g['front'] = g['front'], g['back']
+        rods = m
+    elif stance == 'downed':                  # knocked out: empty hands, no rods, shared by every loadout
         g = {}; rods = np.zeros_like(m)
     elif stance == 'dual' and state in SLASH_HIDE and min(m.sum(), cy.sum()) <= 8:
         # the swinging hand's weapon is drawn as a smear in the effect layer: only the other hand has a rod
@@ -298,6 +355,8 @@ def one_cell(cls, sex, stance, state, c, fg, s):
         if (cls, sex, stance, state) in SWAP_HANDS:      # ChatGPT swapped the rod colours between the hands in this pose
             g = {'back': g['front'], 'front': g['back']}
         rods = m | cy
+    elif single and cls in TOWARD_LONGER and stance in ('1h', 'dual'):
+        g = {'back': toward_longer(hand(m, body), m)}; rods = m
     elif stance == '1h' and cy.sum() > 8:
         g = PP.orient({'back': hand(m, body)}, o); g['front'] = PP.orient({'f': hand(cy, body)}, 'hit')['f']
         rods = m | cy
@@ -311,10 +370,14 @@ def one_cell(cls, sex, stance, state, c, fg, s):
             W_ = round(c.shape[1] * s)
             g[h_]['point'] = [round(cx_ * s + (BODY_W - W_) // 2, 1), round(cy_ * s + FEET_Y - round(ground * s), 1)]
     if state in SLASH_HIDE and SLASH_HIDE[state][0] in g:    # hidden blade points along its swing
-        import math
         hh, kind = SLASH_HIDE[state]; a_ = math.radians(g[hh]['angle'])
         if (kind == 'sweep' and math.cos(a_) < 0) or (kind == 'chop' and math.sin(a_) < 0):
             g[hh]['angle'] = round(float((g[hh]['angle'] + 360) % 360 - 180), 1)
+    if bl.sum() > 8:                                       # quiver slot: where the blue bar was, then cleaned away
+        bp = np.argwhere(bl)[:, ::-1].astype(float); c0 = bp.mean(0); _, _, vt = np.linalg.svd(bp - c0); d = vt[0]
+        t = (bp - c0) @ d; e = [c0 + d * t.min(), c0 + d * t.max()]; e.sort(key=lambda q: q[1])
+        g['quiver'] = dict(top=[round(float(e[0][0]), 1), round(float(e[0][1]), 1)], bottom=[round(float(e[1][0]), 1), round(float(e[1][1]), 1)])
+        rods = rods | bl
     clean, on = clean_rods(body, rods, on)
     pts = [v['point'] for v in g.values() if isinstance(v, dict) and 'point' in v]
     hf = 0.24
@@ -326,7 +389,7 @@ def one_cell(cls, sex, stance, state, c, fg, s):
         for i in range(1, n_ + 1):
             yy_, xx_ = np.where(lab_ == i)
             if len(yy_) >= 25 and yy_.mean() > ys_.min() + 0.7 * (ys_.max() - ys_.min()): pts.append([xx_.mean(), yy_.mean()])
-    fixed, skin, head, hairp = skin_split(clean, on, pts, hf)
+    fixed, skin, head, hairp = skin_split(clean, on, pts, hf, strict=cls in STRICT_FACE)
     n = f'{cls}_{sex}_{stance}_{state}'
     if cls in METAL_ARMOUR: fixed = to_steel(fixed)
     Image.fromarray(fixed).save(os.path.join(HERE, 'layers', f'{n}_fixed.png'))
@@ -335,7 +398,7 @@ def one_cell(cls, sex, stance, state, c, fg, s):
     print(n, {k: (v.get('point'), v.get('angle')) for k, v in g.items() if isinstance(v, dict) and 'point' in v}, 'head', head)
     if hairp is not None: Image.fromarray(hairp, 'LA').save(os.path.join(HERE, 'layers', f'{n}_hair.png'))
     if (sex, stance, state) in CELL_FX:
-        fxl = fx_to_body(CELL_FX[(sex, stance, state)], s, ground)
+        fxl = fx_to_body(CELL_FX[(sex, stance, state)], s, ground, c.shape[1])
         FX_LAYERS[(sex, stance, state)] = fxl
         Image.fromarray(fxl).save(os.path.join(HERE, 'layers', f'{n}_fx.png'))
     return fixed, skin, g, head, hairp
@@ -356,6 +419,7 @@ def process(cls):
     for d in ('layers', 'grips', 'sprites', 'source'): os.makedirs(os.path.join(HERE, d), exist_ok=True)
     data = {}
     for sex in 'mf':
+        if cls in COMBINED and process_combined(cls, sex, data): continue
         rows = SHEET_ROWS.get((cls, sex), CLASSES[cls])
         sheets = [(f'{cls}_{sex}_sheet.png', rows)] + [(f'{cls}_{nm}_{sex}_sheet.png', r_) for nm, r_ in EXTRA_SHEETS.get(cls, {}).items()]
         have = [(f, r_) for f, r_ in sheets if os.path.exists(os.path.join(HERE, 'source', f))]
@@ -396,8 +460,36 @@ def process(cls):
             c, fg = cut_cell(b2, (round(box[0] * k2[0]), round(box[1] * k2[1]), round(box[2] * k2[0]), round(box[3] * k2[1])))
             name = f'{state}_{tag}' if tag else state          # empty tag = the fix sheet REPLACES that cell
             data[(sex, stance, name)] = one_cell(cls, sex, stance, name, c, fg, s)
-    process_downed(cls, data)
+    if cls not in COMBINED: process_downed(cls, data)        # combined sheets carry their own downed cell
     return data
+
+
+def process_combined(cls, sex, data):
+    """All poses of a class on one sheet (Archer, Acolyte): cells from source/<layout>.json (1536 wide), one scale for
+    the whole sheet from its STAND figures; the downed cell uses the same scale. Slash effects from
+    source/<cls>_<sex>_all_fx/ (tools/combined_slash_fx.py). Returns False if the sheet does not exist."""
+    p = os.path.join(HERE, 'source', f'{cls}_{sex}_all_sheet.png')
+    if not os.path.exists(p): return False
+    a = np.asarray(Image.open(p).convert('RGB')).copy()
+    r, g, b = [a[..., i].astype(int) for i in range(3)]
+    dull = (r > 130) & (b > 110) & (g < 0.55 * r) & (b > 0.6 * r) & (r - g > 70)     # sticks dulled by a later Gemini pass
+    a[dull] = (255, 0, 255)
+    L = json.load(open(os.path.join(HERE, 'source', COMBINED[cls])))
+    LH = max(c_['box'][3] for c_ in L); kx, ky = a.shape[1] / 1536, a.shape[0] / LH
+    fxd = os.path.join(HERE, 'source', f'{cls}_{sex}_all_fx')
+    offs = json.load(open(os.path.join(fxd, 'offsets.json')))['offsets'] if os.path.exists(os.path.join(fxd, 'offsets.json')) else {}
+    cut = {}
+    for c_ in L:
+        x0, y0, x1, y1 = c_['box']
+        cut[(c_['stance'], c_['state'])] = cut_cell(a, (round(x0 * kx), round(y0 * ky), round(x1 * kx), round(y1 * ky)))
+        if c_['state'] in offs and c_['stance'] == 'dual':
+            f_ = np.asarray(Image.open(os.path.join(fxd, f"{c_['state']}.png")).convert('RGBA'))
+            CELL_FX[(sex, c_['stance'], c_['state'])] = (f_, *offs[c_['state']])
+    hs = [figure_height(*v)[0] for k, v in cut.items() if k[1] == 'stand']
+    s_ = FIG_H / float(np.median(hs))
+    for (stance, state), (c, fg) in cut.items():
+        data[(sex, stance, state)] = one_cell(cls, sex, stance, state, c, fg, s_)
+    return True
 
 
 def process_downed(cls, data):
@@ -479,7 +571,7 @@ def render(cls, data):
             hair, hramp, sramp = SAMPLE_HAIR[sex][li % len(SAMPLE_HAIR[sex])]
             frames = {}
             ref = None
-            ORDER = ['stand', 'ready', 'attack', 'attack2', 'slash_left', 'slash_right', 'finish', 'hit']
+            ORDER = ['stand', 'ready', 'nock', 'aim', 'attack', 'attack2', 'slash_left', 'slash_right', 'finish', 'hit', 'channel', 'cast']
             sts = [t for t in ORDER if (sex, stance, t) in data]
             if not any(w for h_, w, _ in items['attack'] if h_ == 'front'):   # one weapon: only the main-hand (magenta) moves
                 sts = [t for t in sts if t not in ('attack2', 'slash_left')] if 'slash_right' not in sts else \
@@ -498,7 +590,15 @@ def render(cls, data):
                 g2 = split2h(g) if stance != 'dual' else dict(g)
                 hide, kind = SLASH_HIDE.get(state, (None, None))
                 hidden = [w for h_, w, _ in its if h_ == hide]
-                im = A.frame(cls, f'{sex}_{stance}', sramp, [i for i in its if i[0] != hide], (dx, dy, 0, 0, None), [], 'attack', g2, b)
+                bowinfo, bfx = None, None
+                if stance == 'bow':           # code-drawn bow along the cyan stick; string to the drawing hand when nocked
+                    import class_weapons as CW
+                    g2 = dict(g)
+                    bowinfo = dict(length=g['bow']['length'], bow=CW.bow(int(g['bow']['length']), g['bow']['angle']))
+                    if 'arrow' in g:
+                        bowinfo['arrow'] = CW.arrow(int(abs(g['front']['point'][0] - g['back']['point'][0]) + 14)); bowinfo['arrow_y'] = g['arrow']['y']
+                        bfx = 'nock'
+                im = A.frame(cls, f'{sex}_{stance}', sramp, [i for i in its if i[0] != hide], (dx, dy, 0, 0, bfx), [], 'attack', g2, b, bowinfo)
                 if hidden:
                     fxl = FX_LAYERS.get((sex, stance, state))
                     if fxl is not None:              # slash arc + weapon smear drawn by the user (Gemini), over the body
