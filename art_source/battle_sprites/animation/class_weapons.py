@@ -1,4 +1,4 @@
-"""Class weapons drawn in code (never generated): dagger, mace, quarterstaff, mage staff, bow, arrow, crossbow.
+"""Class weapons drawn in code (never generated): dagger, mace, quarterstaff, mage staff, wand, bow, arrow, crossbow.
 Same painted method as the great axe (render_weapons.py): lit at 4x, palette sampled from the bodies, tinted
 outline. Each weapon lies flat with its point/head to the right; draw(name, angle, pivot) renders it already
 rotated about a grip point, so animation frames stay crisp. GRIPS gives each weapon's hand points."""
@@ -65,6 +65,19 @@ def mage_staff(angle=0.0, pivot=(34.0, 6.0)):
     tip = np.array([88.0, cy]) - np.array(pivot); th = np.radians(angle)
     tip = np.array([np.cos(th) * tip[0] - np.sin(th) * tip[1], np.sin(th) * tip[0] + np.cos(th) * tip[1]])
     return img, (c.pivot_out[0] + 1, c.pivot_out[1] + 1), (c.pivot_out[0] + 1 + tip[0], c.pivot_out[1] + 1 + tip[1])
+
+def wand(angle=0.0, pivot=(5.0, 4.0)):
+    """Mage wand (2026-11-29): a slender ash shaft tapering to a small violet gem, a silver-capped leather handle."""
+    L, H, cy = 30, 9, 4.0; c = Canvas(L, H, angle, pivot); x, y = c.x, c.y
+    r = 1.25 - 0.55 * np.clip((x - 9) / 17, 0, 1)                                             # tapering shaft
+    d = (y - cy) / r; n = (np.zeros_like(y), d, np.sqrt(np.clip(1 - d ** 2, 0.05, 1)))
+    c.paint((np.abs(d) <= 1) & (x >= 1) & (x <= 26), 'ash', n)
+    c.paint((np.abs(d) <= 1.15) & (x >= 2) & (x <= 9), 'leather', n)                         # handle
+    for a0 in (1, 9):                                                                           # silver bands
+        c.paint((np.abs(d) <= 1.3) & (x >= a0) & (x <= a0 + 1.2), 'steel', n, spec=0.9)
+    rr = ((x - 27.2) / 2.1) ** 2 + ((y - cy) / 1.9) ** 2                                       # gem tip
+    c.paint(rr < 1, 'violet', ((x - 27.2) / 2.1, (y - cy) / 1.9, np.sqrt(np.clip(1 - rr, 0.05, 1))), base=0.15, spec=1.3)
+    return c.finish(), (c.pivot_out[0] + 1, c.pivot_out[1] + 1)
 
 def bow(length, angle=-90.0, draw=0.0):
     """Recurve-ish bow, flat along x with the grip in the middle and the limbs bending back (−y) toward the

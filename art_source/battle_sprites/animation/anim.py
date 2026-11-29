@@ -40,6 +40,8 @@ def w_qstaff(a):
     a = round(a); img, gp = cached(('qs', a), lambda: CW.quarterstaff(a)); return img, gp, 80
 def w_mstaff(a):
     a = round(a); img, gp, tip = cached(('ms', a), lambda: CW.mage_staff(a)); return img, gp, 54
+def w_wand(a):
+    a = round(a); img, gp = cached(('wd', a), lambda: CW.wand(a)); return img, gp, 24
 def w_shortsword(a):
     a = round(a); img, gp = cached(('ss', a), lambda: CW.shortsword(a)); return img, gp, 44
 def w_sword(a):          # code-drawn longsword (the Legacy 'longsword' above is cut from a Canva image)
@@ -51,7 +53,7 @@ def w_crossbow(a):
 def w_crossbow_empty(a):
     a = round(a); img, gp = cached(('xe', a), lambda: CW.crossbow(a, loaded=False)); return img, gp, 46
 WEAPON = dict(crossbow=w_crossbow, crossbow_empty=w_crossbow_empty, longsword=w_longsword, greataxe=w_greataxe, longspear=w_spear, dagger=w_dagger, mace=w_mace,
-              quarterstaff=w_qstaff, staff=w_mstaff, shortsword=w_shortsword, sword=w_sword, greatsword=w_greatsword)
+              quarterstaff=w_qstaff, staff=w_mstaff, wand=w_wand, shortsword=w_shortsword, sword=w_sword, greatsword=w_greatsword)
 
 # ---- bodies ---------------------------------------------------------------------------------------------
 def body(cls, key, ramp):

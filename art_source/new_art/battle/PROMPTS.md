@@ -975,3 +975,19 @@ the violet robe), so the build cannot find the wands in the wand channel / cast 
 ```
 Edit the attached sprite sheet. Change ONLY the long and short sticks the mage holds: repaint every stick in flat PURE MAGENTA (#FF00FF), one flat colour with no shading, the same length, width, angle and position, fingers still wrapped over them. Do not change anything else: not the mage, the robe colours, the faces, the hands, the hair, the poses, the green background, the grid, the lines, the empty cell or the size. Output the whole sheet at the same size.
 ```
+
+### Female DOWNED cell fix - Acolyte and Mage (2026-11-29, user: "Is down pose for all female has big frame?")
+Both combined sheets took their downed cell from the armoured MALE Soldier, so the female downed figures came out with a
+male frame (and Gemini bulked them up: downed area 108-113 % of the standing figure, against 73-82 % for the Soldier and
+Archer). `tools/female_downed_fix.py <cls>` puts the Soldier's FEMALE kneeling figure into the downed cell of the
+finished female sheet, at the Soldier's female kneel / stand height ratio (131 / 189) -> `refs/<cls>_f_downed_fix_draft.png`.
+Attach (1) that draft, (2) the concept (`source/concepts/<cls>_design.png`). Save the result over `source/<cls>_f_all_sheet.png`.
+```
+Edit the first attached image, a sprite sheet on a flat green screen. Change ONLY the kneeling figure in the armour (<CELL>): redraw it as the FEMALE <CLASS> who is in every other cell of the sheet, wearing the same outfit as her (see also the second attached image), in EXACTLY the kneeling pose, position and size of that armoured figure: kneeling on both knees, head hanging, empty hands resting on the ground, no stick. A slim feminine body: narrow shoulders, slim arms, a small waist; not bigger than the armoured figure. <KEYS> No armour, no helmet, no weapons, effects, shadows or text.
+
+Do not change anything else: every other cell, every pose, the magenta sticks, the green background, the grid, the lines and the size. Output the whole sheet at the same size.
+```
+- Acolyte: `<CELL>` = "the bottom row, first cell"; `<CLASS>` = "ACOLYTE"; `<KEYS>` = "Hood up as in the other cells; the
+  face in shades of pure yellow, the hair under the hood in shades of pure red, the gold trim orange-gold."
+- Mage: `<CELL>` = "the bottom row, fifth cell"; `<CLASS>` = "MAGE"; `<KEYS>` = "Hood up as in the other cells; the face
+  and the bare hands in the same yellow skin as the other cells, the hair under the hood in shades of pure red."
