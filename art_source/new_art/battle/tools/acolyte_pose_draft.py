@@ -70,8 +70,51 @@ REACH = {
 SHEETS = {'shield': SHIELD, '1h': ONE, 'staff': STAFF, 'reach': REACH}   # no crossbow (Archer-only, user 2026-11-27)
 
 if __name__ == '__main__':
-    for name, poses in SHEETS.items():
-        M.template('acolyte', M.EXTRA_SHEETS['acolyte'][name], f'acolyte_{name}')
-        im = Image.open(os.path.join(HERE, 'templates', f'acolyte_{name}_template.png')).convert('RGB'); d = ImageDraw.Draw(im)
-        for (r, c), P in poses.items(): A.draw(d, P, c * 512 + 64, r * 512)
-        out = os.path.join(HERE, 'refs', f'acolyte_{name}_pose_draft.png'); im.save(out); print(out)
+    # ONE combined sheet for the male Acolyte (user, 2026-11-29: "combine the template, only 1 prompt for all poses"):
+    # rows = shield | one-handed | staff | reach (stand, ready, attack, hit, channel, cast) | downed; cells 256 x 341.
+    import json, numpy as np
+    from scipy import ndimage as ndi
+    CW, CH = 256, 341; K = CH / 512
+    rows = [('shield', '1h'), ('1h', 'dual'), ('staff', '2h'), ('reach', 'reach')]
+    STATES = ['stand', 'ready', 'attack', 'hit', 'channel', 'cast']
+    H = CH * 5
+    im = Image.new('RGB', (1536, H), (0, 255, 0)); d = ImageDraw.Draw(im); layout = []
+    def frame(x0, y0):
+        d.rectangle([x0, y0, x0 + CW - 1, y0 + CH - 1], outline=(0, 190, 0), width=2)
+        g = y0 + round(0.92 * CH); t = g - round(0.78 * CH)
+        d.line([(x0 + 8, g), (x0 + CW - 8, g)], fill=(20, 20, 20), width=2)
+        for x in range(x0 + 8, x0 + CW - 8, 14): d.line([(x, t), (x + 7, t)], fill=(0, 200, 60), width=1)
+    for r, (sheet, stance) in enumerate(rows):
+        poses = SHEETS[sheet]
+        for c, st in enumerate(STATES):
+            P = poses[divmod(c, 3)]; x0, y0 = c * CW, r * CH; frame(x0, y0)
+            tmp = Image.new('RGBA', (640, 512), (0, 0, 0, 0)); A.draw(ImageDraw.Draw(tmp), P, 128, 0)
+            tmp = tmp.resize((round(640 * K), CH), Image.LANCZOS)
+            cx = round((128 + 200) * K)                                   # body centre (x ~200 in mannequin coords)
+            tmp = tmp.crop((cx - CW // 2, 0, cx + CW // 2, CH))          # long sticks are clipped at the cell edge
+            im.paste(tmp.convert('RGB'), (x0, y0), tmp.getchannel('A').point(lambda v: 255 if v > 110 else 0))
+            layout.append(dict(row=r, col=c, box=[x0, y0, x0 + CW, y0 + CH], stance=stance, state=st))
+    # downed: the Soldier's male downed figure (ponytail removed), scaled by its standing figure to this sheet's size
+    dn = np.asarray(Image.open(os.path.join(HERE, 'refs', 'acolyte_downed_pose_draft.png')).convert('RGB')).astype(int)
+    def figmask(c):
+        rr, gg, bb = c[..., 0], c[..., 1], c[..., 2]
+        f = ~((gg - rr > 60) & (gg - bb > 60)) & ~((rr < 80) & (gg > 120) & (bb < 120))
+        for y in range(c.shape[0]):
+            if y > 0.8 * c.shape[0] and (c[y].sum(-1) < 200).mean() > 0.3: f[y] = False
+        f[:4] = f[-4:] = False; f[:, :4] = f[:, -4:] = False
+        lab, n = ndi.label(f, np.ones((3, 3))); sz = ndi.sum(f, lab, range(1, n + 1))
+        return np.isin(lab, [i + 1 for i, z in enumerate(sz) if z > 150])
+    stand = figmask(dn[512:1024, 0:512]); ys = np.where(stand.any(1))[0]
+    s_ = (0.78 * CH) / (ys.max() - ys.min())
+    cell = dn[0:512, 0:512]; f = figmask(cell); ys, xs = np.where(f); feet = ys.max(); fx = xs.mean()
+    fi = Image.fromarray(np.dstack([cell.astype(np.uint8), (f * 255).astype(np.uint8)]), 'RGBA')
+    fi = fi.resize((round(512 * s_), round(512 * s_)), Image.LANCZOS)
+    x0, y0 = 0, 4 * CH; frame(x0, y0)
+    xs_ = np.where(f.any(0))[0]; fx = (xs_.min() + xs_.max()) / 2
+    print('downed height', round((feet - ys.min()) * s_), 'width', round((xs_.max() - xs_.min()) * s_), 'scale', round(s_, 3))
+    ox, oy = round(x0 + CW / 2 - fx * s_), round(y0 + 0.92 * CH - feet * s_)
+    im.paste(fi.convert('RGB'), (ox, oy), fi.getchannel('A').point(lambda v: 255 if v > 128 else 0))
+    layout.append(dict(row=4, col=0, box=[x0, y0, x0 + CW, y0 + CH], stance='downed', state='downed'))
+    im.save(os.path.join(HERE, 'refs', 'acolyte_m_all_pose_draft.png'))
+    json.dump(layout, open(os.path.join(HERE, 'source', 'acolyte_all_layout.json'), 'w'), indent=1)
+    print(im.size)

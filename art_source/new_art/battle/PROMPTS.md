@@ -845,3 +845,40 @@ Keep exactly as they are:
 
 Pure red is used ONLY for the hair. No weapons, shield, effects, shadows or text. Output the whole sheet at the same size.
 ```
+
+### Acolyte - ALL poses on ONE sheet, ONE prompt (2026-11-29, user: "combine the template, create only 1 prompt")
+Supersedes the per-stance Acolyte drafts and the separate downed prompt above. `tools/acolyte_pose_draft.py` ->
+`refs/acolyte_m_all_pose_draft.png` (1536 x 1705, cells 256 x 341, layout `source/acolyte_all_layout.json`):
+rows = mace + round shield | mace, off-hand empty | staff | longspear (each: stand, ready, attack, hit, channel, cast)
+| downed (the Soldier's kneeling pose). Attach (1) the pose sheet, (2) `source/concepts/acolyte_design.png`.
+Save as `source/acolyte_m_all_sheet.png`. Female = Gemini edit of the finished male sheet (prompt below).
+
+```
+Edit the first attached image: a pose sheet on a flat pure green (#00FF00) screen with 25 figures in cells (4 full rows of 6 cells and one cell in the bottom row), each cell with a dark ground line and a dashed head-top line. Replace every figure with the MALE ACOLYTE of the second attached image (design sheet), in exactly that figure's pose, and change nothing else.
+
+POSES: rows 1-4 show grey mannequins, row 5 a kneeling armoured soldier (copy only its pose, never its armour or helmet). Copy every pose exactly: the same stance, legs, body angle and arm positions, and the same magenta stick in the same hand at the same angle. Do not invent new poses and do not mirror any figure.
+- The NEAR arm (darker grey) has its shoulder on the LEFT side of the picture and is drawn IN FRONT of the body; it holds the MAGENTA stick (#FF00FF). Where a mannequin holds the stick in both fists, both hands grip the same stick.
+- The FAR arm (lighter grey) has its shoulder on the RIGHT side of the picture, partly hidden BEHIND the body. An open grey hand stays OPEN and EMPTY.
+- Row 1: the far forearm carries the acolyte's ROUND shield where the grey disc is, in front of the body, the same size and angle: white face with a gold cross, a thick gold rim and a thin teal ring inside the rim, no other symbols. No shield in any other row.
+- Rows 1 and 2, cells 5 and 6: the near hand holds the magenta stick UPRIGHT against the middle of the chest like a holy symbol (head bowed in prayer in cell 5).
+- Row 5: kneeling on both knees, head hanging, empty hands resting on the ground, no stick.
+
+The ACOLYTE, exactly as in the second image: white hooded robe with gold trim, HOOD UP with the small gold ornament on top and the face open, short white capelet with a gold cross on the chest, teal undercoat and sleeves with teal cuffs, a teal stole hanging down the front with gold fleurs-de-lis, layered white robe skirt to below the knees, brown belt with a gold buckle and a pouch, brown fingerless gloves, brown boots. A broad, sturdy man, about 6 heads tall, feet on each cell's ground line, top of the hood at the dashed line when standing upright, the same size in every cell. Style: Fire Emblem-style anime pixel art matching the second image, clean dark outlines, cel shading, light from the upper left, 3/4 view FACING RIGHT in every cell.
+
+Colour keys:
+- the face is the only bare skin: paint it in shades of pure yellow (red = green, blue near zero), shaded like normal skin; small anime face;
+- the hair that shows inside the hood (fringe, locks beside the face) is painted ONLY in shades of pure red (#FF0000 family: very dark red outline and shadows, mid red, bright red highlights), no black outline; no hair outside the hood;
+- the gold trim, cross and fleurs-de-lis stay a warm orange-gold, clearly different from the pure yellow of the face; no other pure red, magenta or cyan anywhere.
+
+No weapons (only the flat magenta sticks, flat colour, no shading, fingers wrapped over them), no effects, glow, shadows on the ground or text. Keep the canvas size, the grid, the green and the lines exactly. Output the whole sheet at the same size.
+```
+Female (after the male is finished): attach (1) `source/acolyte_m_all_sheet.png`, (2) the concept:
+```
+Edit the first attached image, a sprite sheet of 25 cells on a flat green screen showing the same hooded male acolyte in 25 poses. Turn him into a FEMALE acolyte in every cell and change nothing else.
+
+Change only the body and face: clearly feminine - a smaller, slimmer frame, narrower shoulders, a curved waist and hips, slimmer arms, and a soft feminine face with larger eyes and a small chin. Her head and hood are NOT bigger than his; she is about as tall as him.
+
+Keep exactly as they are: the canvas size, the grid, the green and the lines; the position and feet of every figure; every pose, nothing mirrored; the flat magenta sticks in the same hands at the same angles; the round shield in row 1; the outfit and colours as in both images; the face in shades of pure yellow; the hair inside the hood in shades of pure red; the pixel-art style. No weapons, effects, shadows or text. Output the whole sheet at the same size.
+```
+If a cell changes pose or a stick swaps hands: attach the result with the pose sheet and say "Fix the cell in row <r>,
+position <c> of the first image so its pose and stick match the same cell of the second image. Keep everything else."

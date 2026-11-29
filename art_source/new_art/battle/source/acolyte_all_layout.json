@@ -1,0 +1,302 @@
+[
+ {
+  "row": 0,
+  "col": 0,
+  "box": [
+   0,
+   0,
+   256,
+   341
+  ],
+  "stance": "1h",
+  "state": "stand"
+ },
+ {
+  "row": 0,
+  "col": 1,
+  "box": [
+   256,
+   0,
+   512,
+   341
+  ],
+  "stance": "1h",
+  "state": "ready"
+ },
+ {
+  "row": 0,
+  "col": 2,
+  "box": [
+   512,
+   0,
+   768,
+   341
+  ],
+  "stance": "1h",
+  "state": "attack"
+ },
+ {
+  "row": 0,
+  "col": 3,
+  "box": [
+   768,
+   0,
+   1024,
+   341
+  ],
+  "stance": "1h",
+  "state": "hit"
+ },
+ {
+  "row": 0,
+  "col": 4,
+  "box": [
+   1024,
+   0,
+   1280,
+   341
+  ],
+  "stance": "1h",
+  "state": "channel"
+ },
+ {
+  "row": 0,
+  "col": 5,
+  "box": [
+   1280,
+   0,
+   1536,
+   341
+  ],
+  "stance": "1h",
+  "state": "cast"
+ },
+ {
+  "row": 1,
+  "col": 0,
+  "box": [
+   0,
+   341,
+   256,
+   682
+  ],
+  "stance": "dual",
+  "state": "stand"
+ },
+ {
+  "row": 1,
+  "col": 1,
+  "box": [
+   256,
+   341,
+   512,
+   682
+  ],
+  "stance": "dual",
+  "state": "ready"
+ },
+ {
+  "row": 1,
+  "col": 2,
+  "box": [
+   512,
+   341,
+   768,
+   682
+  ],
+  "stance": "dual",
+  "state": "attack"
+ },
+ {
+  "row": 1,
+  "col": 3,
+  "box": [
+   768,
+   341,
+   1024,
+   682
+  ],
+  "stance": "dual",
+  "state": "hit"
+ },
+ {
+  "row": 1,
+  "col": 4,
+  "box": [
+   1024,
+   341,
+   1280,
+   682
+  ],
+  "stance": "dual",
+  "state": "channel"
+ },
+ {
+  "row": 1,
+  "col": 5,
+  "box": [
+   1280,
+   341,
+   1536,
+   682
+  ],
+  "stance": "dual",
+  "state": "cast"
+ },
+ {
+  "row": 2,
+  "col": 0,
+  "box": [
+   0,
+   682,
+   256,
+   1023
+  ],
+  "stance": "2h",
+  "state": "stand"
+ },
+ {
+  "row": 2,
+  "col": 1,
+  "box": [
+   256,
+   682,
+   512,
+   1023
+  ],
+  "stance": "2h",
+  "state": "ready"
+ },
+ {
+  "row": 2,
+  "col": 2,
+  "box": [
+   512,
+   682,
+   768,
+   1023
+  ],
+  "stance": "2h",
+  "state": "attack"
+ },
+ {
+  "row": 2,
+  "col": 3,
+  "box": [
+   768,
+   682,
+   1024,
+   1023
+  ],
+  "stance": "2h",
+  "state": "hit"
+ },
+ {
+  "row": 2,
+  "col": 4,
+  "box": [
+   1024,
+   682,
+   1280,
+   1023
+  ],
+  "stance": "2h",
+  "state": "channel"
+ },
+ {
+  "row": 2,
+  "col": 5,
+  "box": [
+   1280,
+   682,
+   1536,
+   1023
+  ],
+  "stance": "2h",
+  "state": "cast"
+ },
+ {
+  "row": 3,
+  "col": 0,
+  "box": [
+   0,
+   1023,
+   256,
+   1364
+  ],
+  "stance": "reach",
+  "state": "stand"
+ },
+ {
+  "row": 3,
+  "col": 1,
+  "box": [
+   256,
+   1023,
+   512,
+   1364
+  ],
+  "stance": "reach",
+  "state": "ready"
+ },
+ {
+  "row": 3,
+  "col": 2,
+  "box": [
+   512,
+   1023,
+   768,
+   1364
+  ],
+  "stance": "reach",
+  "state": "attack"
+ },
+ {
+  "row": 3,
+  "col": 3,
+  "box": [
+   768,
+   1023,
+   1024,
+   1364
+  ],
+  "stance": "reach",
+  "state": "hit"
+ },
+ {
+  "row": 3,
+  "col": 4,
+  "box": [
+   1024,
+   1023,
+   1280,
+   1364
+  ],
+  "stance": "reach",
+  "state": "channel"
+ },
+ {
+  "row": 3,
+  "col": 5,
+  "box": [
+   1280,
+   1023,
+   1536,
+   1364
+  ],
+  "stance": "reach",
+  "state": "cast"
+ },
+ {
+  "row": 4,
+  "col": 0,
+  "box": [
+   0,
+   1364,
+   256,
+   1705
+  ],
+  "stance": "downed",
+  "state": "downed"
+ }
+]
