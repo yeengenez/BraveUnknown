@@ -882,3 +882,10 @@ Keep exactly as they are: the canvas size, the grid, the green and the lines; th
 ```
 If a cell changes pose or a stick swaps hands: attach the result with the pose sheet and say "Fix the cell in row <r>,
 position <c> of the first image so its pose and stick match the same cell of the second image. Keep everything else."
+
+### Acolyte - face key fix (2026-11-29)
+Gemini's male sheet painted the faces in normal skin tones (green/red ratio ~0.7), the same as the gold trim (~0.65), so
+the build cannot tell face from gold. One follow-up edit of the finished sheet, before the female edit:
+```
+Edit the attached sprite sheet. Change ONLY the faces, in every cell: repaint the bare skin of each face in shades of PURE YELLOW (red and green equal, blue near zero - like #FFFF00, with darker yellow #B4B400 for shadows and the outline of the jaw), shaded like skin, keeping the eyes, eyebrows and mouth lines as they are. Do not change anything else: not the hood, the gold trim, the red hair, the outfit, the shield, the magenta sticks, the poses, the green background, the grid or the size. The gold trim must stay orange-gold, NOT yellow. Output the whole sheet at the same size.
+```
