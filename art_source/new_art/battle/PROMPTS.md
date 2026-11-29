@@ -822,3 +822,26 @@ body, the same size and angle: white face with a gold cross, a thick gold rim an
 symbols." On the other sheets delete the line.
 If a cell changes pose or a stick swaps hands: attach the result together with the draft and say "Fix the cell in row <r>,
 position <c> of the first image so its pose and stick match the same cell of the second image. Keep everything else."
+
+### Acolyte DOWNED (2026-11-29) - Gemini edit of the Soldier's downed sheet, both sexes at once
+Attach (1) `refs/acolyte_downed_pose_draft.png` (`tools/make_acolyte_downed_template.py`), (2) `source/concepts/acolyte_design.png`.
+Save as `source/acolyte_downed_sheet.png` (top row = downed male | female; bottom row = their standing figures, used only
+for the scale by `process_downed()`).
+
+```
+Edit the first attached image, a sprite sheet of 2 rows x 3 cells on a flat green screen: an armoured soldier, MALE in the left column and FEMALE in the middle column, kneeling (top row) and standing (bottom row). Turn both soldiers into the ACOLYTE of the second attached image (design sheet), in all four figures, and change nothing else.
+
+Change only the character:
+- the acolyte's outfit exactly as in the second image: white hooded robe with gold trim, HOOD UP with the small gold ornament on top and the face open, short white capelet with a gold cross on the chest, teal undercoat and sleeves with teal cuffs, a teal stole hanging down the front with gold fleurs-de-lis, layered white robe skirt to below the knees, brown belt with a gold buckle and a pouch, brown fingerless gloves, brown boots;
+- no helmet, no plate armour, no scarf or tabard; each figure keeps its own build - the male broad and sturdy, the female clearly feminine (narrower shoulders, curved waist and hips, a soft face with larger eyes and a small chin);
+- the face is painted in shades of pure yellow, as in the first image; the hair that shows inside the hood (fringe, locks beside the face) is painted ONLY in shades of pure red (#FF0000 family), no black outline; no hair outside the hood;
+- the gold trim, cross and fleurs-de-lis stay a warm orange-gold, clearly different from the pure yellow of the face.
+
+Keep exactly as they are:
+- the canvas size, the grid, the flat pure green background, the dark ground lines and dashed lines, the empty right column;
+- the position, size and feet of every figure; the kneeling pose in the top row (on both knees, head hanging, empty hands resting on the ground) and the standing pose in the bottom row, nothing mirrored;
+- the flat magenta and cyan sticks in the hands of the standing figures, unchanged;
+- the pixel-art style, clean dark outlines and cel shading.
+
+Pure red is used ONLY for the hair. No weapons, shield, effects, shadows or text. Output the whole sheet at the same size.
+```
