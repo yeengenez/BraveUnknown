@@ -934,3 +934,38 @@ No weapons or shields in the hands (they are added in the game). No text other t
 - Rogue: `<OUTFIT>` = "charcoal leather armour, plum short cape with the hood down, plum scarf, chest strap with a dagger";
   `<LOWER BODY>` = "dark leather trousers, knee-high soft boots, a belt with pouches, fingerless gloves"; `<HEADGEAR
   OPTIONS>` = "(a) the plum hood up; (b) a dark half-mask over the lower face with the hood down; (c) a leather bandana".
+
+### Mage - ALL poses on ONE sheet, ONE prompt (2026-11-29, user's concept `source/concepts/mage_design.png`)
+`tools/mage_pose_draft.py` -> `refs/mage_m_all_pose_draft.png` (1536 x 682, cells 256 x 341, layout
+`source/mage_all_layout.json`): row 1 = staff (stand, ready, attack, hit, channel, cast); row 2 = wand (stand, hit,
+channel, cast) + downed, last cell empty. Hood up (concept). Bare hands = skin, so face AND hands go in the yellow key
+(the build's fist finder reads yellow fists). Attach (1) the pose sheet, (2) the concept. Save as
+`source/mage_m_all_sheet.png`.
+```
+Edit the first attached image: a pose sheet on a flat pure green (#00FF00) screen with 11 figures in cells (6 cells in the top row, 5 in the bottom row; the 6th cell of the bottom row is empty), each cell with a dark ground line and a dashed head-top line. Replace every figure with the MALE MAGE of the second attached image (design sheet), in exactly that figure's pose, and change nothing else. Leave the empty cell empty green.
+
+POSES: the first 10 cells show grey mannequins, the 11th cell (bottom row, 5th) a kneeling armoured soldier (copy only its pose, never its armour or helmet). Copy every pose exactly: the same stance, legs, body angle and arm positions, and the same magenta stick in the same hand at the same angle and the same length. Do not invent new poses, do not copy the poses of the second image, and do not mirror any figure.
+- The NEAR arm (darker grey) has its shoulder on the LEFT side of the picture and is drawn IN FRONT of the body; it holds the MAGENTA stick (#FF00FF). In the top row both fists grip the same long stick (a staff).
+- In the bottom row the magenta stick is SHORT (a wand) in the near hand only. The FAR arm (lighter grey, shoulder on the RIGHT side of the picture, partly hidden BEHIND the body) has an OPEN, EMPTY hand.
+- Bottom row, 5th cell: kneeling on both knees, head hanging, empty hands resting on the ground, no stick.
+
+The MAGE, exactly as in the second image: deep violet hooded robe, HOOD UP with a silver swirl border along its edge and the face open, a few locks of hair showing under the hood; a short violet capelet over the shoulders with silver swirl trim; a high collar closed by a large silver crescent-moon clasp at the throat; a long violet robe-coat to the ankles, open at the front over a violet under-robe, with thin gold piping and a white edge down the front, silver circle-and-swirl patterns along the hem and a silver emblem on the front panel; a dark belt with a small gold buckle; wide sleeves with silver cuffs; bare hands; dark grey boots. A slim, composed scholar, about 6 heads tall, feet on each cell's ground line, top of the hood at the dashed line when standing upright, the same size in every cell. Style: Fire Emblem-style anime pixel art matching the second image, clean dark outlines, cel shading, light from the upper left, 3/4 view FACING RIGHT in every cell.
+
+Colour keys:
+- the face and the bare hands are the only skin: paint them in shades of PURE YELLOW (red and green equal, blue near zero, like #FFFF00 with darker #B4B400 for shadows), shaded like normal skin; small anime face; fingers wrapped over the magenta sticks;
+- the hair that shows under the hood (fringe, locks beside the face) is painted ONLY in shades of pure red (#FF0000 family: very dark red outline and shadows, mid red, bright red highlights), no black outline; no hair outside the hood;
+- the gold piping and the belt buckle stay a warm orange-gold, clearly different from the pure yellow of the skin; the trim and the crescent stay silver-white; no other pure red, yellow, magenta or cyan anywhere.
+
+No weapons (only the flat magenta sticks, flat colour, no shading), no magic effects, glow, shadows on the ground, labels or text. Keep the canvas size, the grid, the green and the lines exactly. Output the whole sheet at the same size.
+```
+Female (after the male is finished): attach (1) `source/mage_m_all_sheet.png`, (2) the concept:
+```
+Edit the first attached image, a sprite sheet of 11 cells on a flat green screen showing the same hooded male mage in 11 poses. Turn him into a FEMALE mage in every cell and change nothing else.
+
+Change only the body and face: clearly feminine - a smaller, slimmer frame, narrower shoulders, a curved waist and hips, slimmer arms, and a soft feminine face with larger eyes and a small chin, like the female mage of the second image. Her head and hood are NOT bigger than his; she is about as tall as him.
+
+Keep exactly as they are: the canvas size, the grid, the green, the empty cell and the lines; the position and feet of every figure; every pose, nothing mirrored; the flat magenta sticks in the same hands at the same angles and lengths; the outfit and colours as in both images; the face and hands in shades of pure yellow; the hair under the hood in shades of pure red; the pixel-art style. No weapons, effects, shadows or text. Output the whole sheet at the same size.
+```
+If a cell changes pose or a stick swaps hands: attach the result with the pose sheet and say "Fix the cell in row <r>,
+position <c> of the first image so its pose and stick match the same cell of the second image. Keep everything else."
+If the skin comes back in normal skin tones, use the Acolyte face-key fix above, with "the faces and the bare hands".
