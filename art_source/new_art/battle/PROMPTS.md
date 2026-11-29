@@ -969,3 +969,9 @@ Keep exactly as they are: the canvas size, the grid, the green, the empty cell a
 If a cell changes pose or a stick swaps hands: attach the result with the pose sheet and say "Fix the cell in row <r>,
 position <c> of the first image so its pose and stick match the same cell of the second image. Keep everything else."
 If the skin comes back in normal skin tones, use the Acolyte face-key fix above, with "the faces and the bare hands".
+Female Mage, follow-up (2026-11-29): Gemini's female sheet turned the magenta sticks a dull purple (~#784078, close to
+the violet robe), so the build cannot find the wands in the wand channel / cast cells. Raw kept in
+`source/concepts/mage_f_all_gemini_raw.png`. Fix, attaching that sheet only:
+```
+Edit the attached sprite sheet. Change ONLY the long and short sticks the mage holds: repaint every stick in flat PURE MAGENTA (#FF00FF), one flat colour with no shading, the same length, width, angle and position, fingers still wrapped over them. Do not change anything else: not the mage, the robe colours, the faces, the hands, the hair, the poses, the green background, the grid, the lines, the empty cell or the size. Output the whole sheet at the same size.
+```
