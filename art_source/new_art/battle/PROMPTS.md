@@ -905,3 +905,32 @@ Keep the grey head, the flat green background, the canvas size and the other fiv
 ```
 `<BUILD>`: male = "A broad male build like the other busts on the sheet."; female = "A clearly feminine build like the
 other busts on the sheet (narrower shoulders, a slight bust under the robe)."
+
+### Mage, Warrior, Rogue - battle design sheets (prepared 2026-11-29; the user designs the concepts first)
+Same route as the Archer and Acolyte: ChatGPT design sheet -> the user picks the look and headgear -> mannequin pose
+drafts on one combined sheet -> Gemini male sheet -> Gemini female edit. Attach (1) `source/concepts/soldier_final_design.png`
+(style and proportions), (2) `source/concepts/<class>_portrait_ref.png` (the class outfit from the portraits).
+Weapon access (class table + weapon sheet): Mage - light simple weapons (dagger, light mace, sickle...), wand / staff,
+cantrips, cloth, no shield, no dual wield. Warrior - simple, martial, unarmed pair (dual-wield style), round shield,
+cloth to medium, dual wield yes. Rogue - all one-handed weapons, cloth to light, no shield, dual wield yes, Stealth.
+```
+Create a character design sheet for a fantasy game's <CLASS> class, in exactly the same art style, proportions and level of detail as the first attached image (a Soldier design sheet): Fire Emblem-style anime pixel art, clean dark outlines, cel shading, light from the upper left, about 6 heads tall including the headgear.
+
+The outfit must match the second attached image (the <CLASS>'s portrait busts, male and female): <OUTFIT>; add what the busts do not show, in the same colours and materials: <LOWER BODY>.
+
+Show on one sheet, on a plain light background:
+1. Top row: the MALE and the FEMALE <CLASS>, full body, standing, 3/4 view facing right, empty hands. The female clearly feminine (narrower shoulders, curved waist and hips, soft face with larger eyes and a small chin), with a head NOT bigger than the male's.
+2. Bottom row: three HEADGEAR options on the male's head (head and shoulders only), side by side, labelled a, b, c: <HEADGEAR OPTIONS>. Each option leaves the face open.
+
+No weapons or shields in the hands (they are added in the game). No text other than a, b, c. Output one image.
+```
+- Mage: `<OUTFIT>` = "deep violet robe with silver trim, high collar, crescent clasp, cape over the shoulders";
+  `<LOWER BODY>` = "a long robe to the ankles, a sash belt with a small pouch, soft boots"; `<HEADGEAR OPTIONS>` =
+  "(a) a wide-brimmed pointed wizard hat; (b) a violet hood up; (c) a silver circlet with a small gem".
+- Warrior: `<OUTFIT>` = "barbarian in armour: fur mantle over the shoulders, scale shirt, leather harness with iron rings,
+  bare upper arms"; `<LOWER BODY>` = "leather and fur kilt over trousers, iron-studded belt, fur-topped boots, leather
+  bracers"; `<HEADGEAR OPTIONS>` = "(a) a horned iron helm, open face; (b) a fur-lined iron cap; (c) a leather headband with
+  a fur wolf-pelt hood".
+- Rogue: `<OUTFIT>` = "charcoal leather armour, plum short cape with the hood down, plum scarf, chest strap with a dagger";
+  `<LOWER BODY>` = "dark leather trousers, knee-high soft boots, a belt with pouches, fingerless gloves"; `<HEADGEAR
+  OPTIONS>` = "(a) the plum hood up; (b) a dark half-mask over the lower face with the hood down; (c) a leather bandana".
