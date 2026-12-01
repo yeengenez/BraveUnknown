@@ -41,7 +41,7 @@ def w_qstaff(a):
 def w_mstaff(a):
     a = round(a); img, gp, tip = cached(('ms', a), lambda: CW.mage_staff(a)); return img, gp, 54
 def w_wand(a):
-    a = round(a); img, gp = cached(('wd', a), lambda: CW.wand(a)); return img, gp, 24
+    a = round(a); img, gp = cached(('wd', a), lambda: CW.wand(a)); return img, gp, 38
 def w_shortsword(a):
     a = round(a); img, gp = cached(('ss', a), lambda: CW.shortsword(a)); return img, gp, 44
 def w_sword(a):          # code-drawn longsword (the Legacy 'longsword' above is cut from a Canva image)

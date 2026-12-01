@@ -60,20 +60,30 @@ LOADOUTS = {
                 ('mace', 'dual', {s: [('back', 'mace', 'over')] for s in ('stand', 'attack', 'hit')}),
                 ('quarterstaff', '2h', {s: [('back', 'quarterstaff', 'over')] for s in ('stand', 'attack', 'hit')}),
                 ('longspear', 'reach', {s: [('back', 'longspear', 'over')] for s in ('stand', 'attack', 'hit')})],
+    # Mage (combined sheet, 2026-12-01; proficiencies Staff + Wand): one staff in both fists (quarterstaff, and the
+    # code-drawn magic staff with its violet orb), wand in the near hand with the off-hand open (spell frames only)
+    'mage': [('quarterstaff', '2h', {s: [('back', 'quarterstaff', 'over')] for s in ('stand', 'attack', 'hit')}),
+             ('magic_staff', '2h', {s: [('back', 'staff', 'over')] for s in ('stand', 'attack', 'hit')}),
+             ('wand', '1h', {s: [('back', 'wand', 'over')] for s in ('stand', 'attack', 'hit')})],
 }
 # all poses of a class on ONE sheet per sex: source/<cls>_<sex>_all_sheet.png, cells from a layout json (1536 wide)
-COMBINED = {'archer': 'archer_m_all_layout.json', 'acolyte': 'acolyte_all_layout.json'}
+COMBINED = {'archer': 'archer_m_all_layout.json', 'acolyte': 'acolyte_all_layout.json', 'mage': 'mage_all_layout.json'}
 # single-hand rods read as "blade on the longer side of the fist" (the drafts draw sticks mostly weapon-side)
-TOWARD_LONGER = {'archer', 'acolyte'}
+TOWARD_LONGER = {'archer', 'acolyte', 'mage'}
 # maces held head-up (user, 2026-11-29): the head points up in every pose but the strike, which swings it forward
 MACE_HEAD_UP = {'acolyte'}
 # faces drawn next to gold trim of the same hue: only pure-yellow face cores, grown a little (user, 2026-11-29)
 STRICT_FACE = {'acolyte'}
+# bare hands in the skin key (user's Mage concept, 2026-12-01): every yellow blob is skin - face, both hands, the open
+# off-hand and the downed hands - while the gold piping (a more orange hue, G/R < 0.78) stays cloth
+BARE_HANDS = {'mage'}
+# violet robes: the rod clean-up must not take the robe for magenta blends (it smeared the robe around every stick)
+VIOLET_CLOTH = {'mage'}
 # classes whose battle sprites wear headgear drawn into the body (user, 2026-11-20): no hair layer on the sprite
-HEADGEAR = {'soldier', 'archer', 'acolyte'}   # archer / acolyte: hood up
+HEADGEAR = {'soldier', 'archer', 'acolyte', 'mage'}   # archer / acolyte / mage: hood up
 # classes whose red-key hair shows for EVERY hairstyle (user, 2026-11-25: the Archer's hood hides long hair, so the hair
 # inside the hood stands for long and short hair alike); other classes show it only for long hairstyles
-HAIR_ALWAYS = {'archer', 'acolyte'}
+HAIR_ALWAYS = {'archer', 'acolyte', 'mage'}
 # plate armour drawn with a rosy tint by ChatGPT/Gemini -> neutral cool steel (user, 2026-11-21: "make them all metallic")
 METAL_ARMOUR = {'soldier'}
 
@@ -147,13 +157,15 @@ def to_body(c, fg, s, ground):
     return out, mask
 
 
-def clean_rods(a, rods, on):
+def clean_rods(a, rods, on, violet=False):
     """PP.clean inpaints the rod pixels from their neighbours; on its own that leaves grey smears where a rod stuck
     out over the background. The coverage (body / background) is inpainted the same way, and rod pixels that come
     out as background are cleared."""
     import cv2
     zone = ndi.binary_dilation(rods, iterations=3)
     mm = ndi.binary_dilation(rods, iterations=1) | zone & (a[..., 0] - a[..., 1] > 6) & (a[..., 2] - a[..., 1] > 6)
+    if violet:     # violet cloth is "magenta-ish" too: only strong magenta blends around the stick go (Mage, 2026-12-01)
+        mm = ndi.binary_dilation(rods, iterations=1) | zone & (a[..., 0] - a[..., 1] > 60) & (a[..., 2] - a[..., 1] > 60)
     mm |= zone & (a[..., 1] - a[..., 0] > 25) & (a[..., 2] - a[..., 0] > 25)          # cyan glints left on the fist
     out = cv2.inpaint(a.astype(np.uint8), mm.astype(np.uint8) * 255, 3, cv2.INPAINT_TELEA)
     cover = (on & ~mm).astype(np.uint8) * 255
@@ -169,7 +181,7 @@ def clean_rods(a, rods, on):
 
 
 # ---------------------------------------------------------------- skin key (shades of yellow/orange)
-def skin_split(a, fgm, grips, head_frac=0.24, strict=False):
+def skin_split(a, fgm, grips, head_frac=0.24, strict=False, bare=False):
     r, g, b = a[..., 0].astype(int), a[..., 1].astype(int), a[..., 2].astype(int)
     key = fgm & (r > 120) & (g > 0.5 * r) & (b < 0.55 * r) & (r - b > 70)
     if strict:      # pure-yellow face cores, grown by 3 px into the darker yellow edge; gold trim stays out
@@ -186,6 +198,18 @@ def skin_split(a, fgm, grips, head_frac=0.24, strict=False):
         hand = any(m[max(0, int(p[1]) - 6):int(p[1]) + 7, max(0, int(p[0]) - 6):int(p[0]) + 7].any() for p in grips)
         if head or hand: keep.append(i)
     m = np.isin(lab, keep)
+    if bare:   # yellow skin anywhere: blobs of 25+ px whose median G/R >= 0.77 (the orange piping sits at 0.72-0.75)
+        core0 = fgm & (r > 120) & (g >= 0.72 * r) & (b < 0.7 * r) & (r - b > 50)       # pale-lit fists included
+        lc, nc = ndi.label(core0, np.ones((3, 3)))
+        gr_ = g / np.maximum(r, 1)
+        core = np.isin(lc, [i for i in range(1, nc + 1) if (lc == i).sum() >= 25 and np.median(gr_[lc == i]) >= 0.77]) if nc else core0
+        core0 &= g >= 0.77 * r
+        core |= core0 & ndi.binary_dilation(core, iterations=5)                       # fingertips split off the hand
+        m = core | (ndi.binary_dilation(core) & key)
+        yel = fgm & (r > 100) & (g > 0.65 * r) & (b < 0.75 * r) & (r - b > 30)       # the soft yellow edge of the skin
+        for _ in range(3): m |= ndi.binary_dilation(m) & yel
+        warm = fgm & (r > 110) & (r - b > 40) & (g > 0.45 * r)                       # fist pixels mixed by the rod inpaint
+        m |= ndi.binary_dilation(m, iterations=3) & warm & ndi.binary_dilation(core, iterations=6)
     lum = a[..., 0] * 0.35 + a[..., 1] * 0.45 + a[..., 2] * 0.2
     med = np.median(lum[m]) if m.any() else 180
     val = np.clip(204 + (lum - med) * 1.15, 40, 245)
@@ -244,12 +268,15 @@ def hair_layer(sex, style, ramp, head):
 
 
 # ---------------------------------------------------------------- main
+FIST_G = [0.5]     # bare-hand classes: 0.75, so the orange-gold piping next to a stick is not read as the fist
+
+
 def fist_grip(rod, a):
     """Grip from the (yellow) fist that holds the rod: the fist's centre projected onto the rod axis. More reliable
     than reading the gap in the rod when the two rod pieces do not line up exactly. None if no fist touches the rod."""
     import math
     r, g, b = a[..., 0].astype(int), a[..., 1].astype(int), a[..., 2].astype(int)
-    key = (a.min(2) < 245) & (r > 120) & (g > 0.5 * r) & (b < 0.55 * r) & (r - b > 70)
+    key = (a.min(2) < 245) & (r > 120) & (g > FIST_G[0] * r) & (b < 0.55 * r) & (r - b > 70)
     lab, n = ndi.label(key, np.ones((3, 3)))
     near = ndi.binary_dilation(rod, iterations=2)
     best, hits = 0, 0
@@ -309,8 +336,12 @@ def one_cell(cls, sex, stance, state, c, fg, s):
     # attack2 reads like attack; a spear's ready keeps its tip forward (like attack), other wind-ups keep the weapon up
     st = 'attack' if st.startswith('attack') or (st == 'ready' and stance == 'reach') else ('hit' if st == 'ready' else st)
     ground = figure_height(c, fg)[1]
+    FIST_G[0] = 0.75 if cls in BARE_HANDS else 0.5
     body, on = to_body(c, fg, s, ground); body = body.astype(int)
     m = PP.rod_mask(body); cy = PP.cyan_mask(body)
+    if cls in VIOLET_CLOTH:      # rod_mask grows from the stick into violet robe folds: keep the stick and its 1 px edge
+        core = (body[..., 0] > 150) & (body[..., 2] > 150) & (body[..., 1] < 110) & (np.abs(body[..., 0] - body[..., 2]) < 70)
+        m &= ndi.binary_dilation(core, iterations=1)
     bl = (body[..., 2] > 170) & (body[..., 0] < 90) & (body[..., 1] < 90)        # quiver / bolt-case marker (blue bar)
     PP.ANIM = st if st != 'stand' else 'hit'
     o = 'attack' if st == 'attack' else 'hit'
@@ -359,7 +390,7 @@ def one_cell(cls, sex, stance, state, c, fg, s):
         rods = m | cy
     elif single and cls in TOWARD_LONGER and stance in ('1h', 'dual'):
         mg = m
-        if cls in MACE_HEAD_UP:             # grip from the stick itself, not stray magenta specks on the robe
+        if cls in MACE_HEAD_UP or cls in BARE_HANDS:     # grip from the stick itself, not stray magenta specks on the robe
             lb, n_ = ndi.label(m, np.ones((3, 3)))
             if n_ > 1: mg = lb == 1 + int(np.argmax(ndi.sum(m, lb, range(1, n_ + 1))))
         g = {'back': toward_longer(hand(mg, body), mg)}; rods = m
@@ -395,7 +426,7 @@ def one_cell(cls, sex, stance, state, c, fg, s):
         t = (bp - c0) @ d; e = [c0 + d * t.min(), c0 + d * t.max()]; e.sort(key=lambda q: q[1])
         g['quiver'] = dict(top=[round(float(e[0][0]), 1), round(float(e[0][1]), 1)], bottom=[round(float(e[1][0]), 1), round(float(e[1][1]), 1)])
         rods = rods | bl
-    clean, on = clean_rods(body, rods, on)
+    clean, on = clean_rods(body, rods, on, violet=cls in VIOLET_CLOTH)
     pts = [v['point'] for v in g.values() if isinstance(v, dict) and 'point' in v]
     hf = 0.24
     if stance == 'downed':                  # kneeling: the face sits lower; the gloves rest on the ground (no grips)
@@ -406,7 +437,7 @@ def one_cell(cls, sex, stance, state, c, fg, s):
         for i in range(1, n_ + 1):
             yy_, xx_ = np.where(lab_ == i)
             if len(yy_) >= 25 and yy_.mean() > ys_.min() + 0.7 * (ys_.max() - ys_.min()): pts.append([xx_.mean(), yy_.mean()])
-    fixed, skin, head, hairp = skin_split(clean, on, pts, hf, strict=cls in STRICT_FACE)
+    fixed, skin, head, hairp = skin_split(clean, on, pts, hf, strict=cls in STRICT_FACE, bare=cls in BARE_HANDS)
     n = f'{cls}_{sex}_{stance}_{state}'
     if cls in METAL_ARMOUR: fixed = to_steel(fixed)
     Image.fromarray(fixed).save(os.path.join(HERE, 'layers', f'{n}_fixed.png'))
