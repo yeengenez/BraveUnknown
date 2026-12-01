@@ -991,3 +991,20 @@ Do not change anything else: every other cell, every pose, the magenta sticks, t
   face in shades of pure yellow, the hair under the hood in shades of pure red, the gold trim orange-gold."
 - Mage: `<CELL>` = "the bottom row, fifth cell"; `<CLASS>` = "MAGE"; `<KEYS>` = "Hood up as in the other cells; the face
   and the bare hands in the same yellow skin as the other cells, the hair under the hood in shades of pure red."
+
+### DOWNED cell from the Archer's slumped kneel - Acolyte and Mage, both sexes (2026-12-01, user: "use archer")
+On the built sprites the Soldier-pose downed figures stood 68-74 % of the standing height (Archer 59 %) and the robes
+spread to 91-123 % of the standing area. `tools/downed_from_archer.py <cls> <sex>` puts the Archer's downed figure of the
+same sex (quiver key removed) into the downed cell, at the Archer's downed / stand ratio (0.59) of the sheet's standing
+figure -> `refs/<cls>_<sex>_downed_archer_draft.png`. Attach (1) that draft, (2) the concept
+(`source/concepts/<cls>_design.png`). Save the result over `source/<cls>_<sex>_all_sheet.png`.
+```
+Edit the first attached image, a sprite sheet on a flat green screen. Change ONLY the kneeling archer in the green hooded cloak (<CELL>): redraw that figure as the <SEX> <CLASS> who is in every other cell of the sheet, wearing the same outfit (see also the second attached image), in EXACTLY the archer's pose, position and size: slumped forward on both knees, head hanging low, empty hands resting on the ground, no weapon. Keep the robe close around the body, not spread out on the ground, and do not make the figure bigger than the archer. <KEYS> No cloak, no quiver, no bow, no weapons, effects, shadows or text.
+
+Do not change anything else: every other cell, every pose, the magenta sticks, the green background, the grid, the lines and the size. Output the whole sheet at the same size.
+```
+- Acolyte: `<CELL>` = "the bottom row, first cell"; `<CLASS>` = "ACOLYTE"; `<KEYS>` = "Hood up as in the other cells; the
+  face in shades of pure yellow, the hair under the hood in shades of pure red, the gold trim orange-gold."
+- Mage: `<CELL>` = "the bottom row, fifth cell"; `<CLASS>` = "MAGE"; `<KEYS>` = "Hood up as in the other cells; the face
+  and the bare hands in the same yellow skin as the other cells, the hair under the hood in shades of pure red."
+- `<SEX>` = "MALE" or "FEMALE".
