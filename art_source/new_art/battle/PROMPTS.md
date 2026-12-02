@@ -1008,3 +1008,19 @@ Do not change anything else: every other cell, every pose, the magenta sticks, t
 - Mage: `<CELL>` = "the bottom row, fifth cell"; `<CLASS>` = "MAGE"; `<KEYS>` = "Hood up as in the other cells; the face
   and the bare hands in the same yellow skin as the other cells, the hair under the hood in shades of pure red."
 - `<SEX>` = "MALE" or "FEMALE".
+
+### ALL FOUR downed sprites in ONE prompt (2026-12-02, user: "a single prompt ... to change all down sprite")
+`tools/downed_combo.py` -> `refs/downed_all_draft.png` (1536 x 1024, layout `source/downed_all_layout.json`): pairs of
+[character standing | the Archer's slumped kneel of the same sex], Acolyte male / female on row 1, Mage male / female on
+row 2, every kneel at the Archer's downed / stand ratio (0.59). Attach only that image. Then
+`python3 tools/downed_combo.py splice <result.png>` puts each redrawn kneel into its class sheet (old sheets kept in
+`source/concepts/*_before_archer_downed.png`) and the build is rerun.
+```
+Edit the attached image: a sheet on a flat green screen with 8 cells in 2 rows. In every row the cells go in pairs: a STANDING character, then on their right a kneeling archer in a green hooded cloak.
+
+Redraw each of the 4 kneeling archers as the standing character in the cell directly to their left - the same person, same sex, face, hair and outfit, hood up - in EXACTLY the archer's pose, position and size: slumped forward on both knees, head hanging low, empty hands resting on the ground. Keep the robe close around the body, not spread out on the ground, and never make the figure bigger than the archer it replaces. No green cloak, no quiver, no bow, no stick and no weapon on the kneeling figures.
+
+Keep the colour keys of the standing figures: the faces (and the Mage's bare hands) in the same yellow, the hair under the hood in shades of pure red, the Acolyte's gold trim orange-gold.
+
+Do not change the 4 standing figures, the green background, the lines or the canvas size. No labels, text, effects or shadows. Output the whole sheet at the same size.
+```
