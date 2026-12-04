@@ -1024,3 +1024,16 @@ Keep the colour keys of the standing figures: the faces (and the Mage's bare han
 
 Do not change the 4 standing figures, the green background, the lines or the canvas size. No labels, text, effects or shadows. Output the whole sheet at the same size.
 ```
+Hands fix for the downed sheet (2026-12-04): Gemini's first result (`source/concepts/downed_all_gemini_raw.png`) drew
+the kneeling hands far too big (Mage hand area 1.7-2.3 x its face, against 0.45 x on the standing figure), splayed like
+claws, and gave the Acolyte one bare yellow hand instead of her brown glove (the build would leave it raw yellow). Attach
+that result only:
+```
+Edit the attached image. Change ONLY the hands of the 4 kneeling figures (2nd and 4th cell of each row); keep every body, head, robe, pose and position, and keep the 4 standing figures exactly as they are.
+
+Redraw the kneeling hands at the SAME SIZE as the hands of the standing figure on their left: each hand smaller than that figure's face. Relaxed, natural hands with the fingers together, not spread: the near hand rests as a loose fist on the near knee, the far hand rests palm-down on the ground beside the knees.
+- Top row (Acolytes): both hands in the same brown leather gloves as the standing Acolyte, no bare skin, no yellow on the hands.
+- Bottom row (Mages): bare hands in the same yellow skin as the Mage's face.
+
+Do not change anything else: the green background, the lines and the canvas size. No text, effects or shadows. Output the whole sheet at the same size.
+```
